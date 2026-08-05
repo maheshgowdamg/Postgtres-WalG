@@ -1,0 +1,87 @@
+# Dev sizing — single t2.large node (2 vCPU / 8Gi). No WAL-G yet (added later).
+architecture: replication
+
+global:
+  postgresql:
+    auth:
+      existingSecret: postgresql
+      database: postgres
+
+image:
+  registry: docker.io
+  repository: bitnamilegacy/postgresql
+  tag: "16"
+
+metrics:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/postgres-exporter
+
+primary:
+  extendedConfiguration: |
+    max_connections = 200
+    shared_preload_libraries = 'pg_stat_statements'
+    pg_stat_statements.track = all
+    log_destination = 'stderr'
+    logging_collector = on
+    log_directory = '/bitnami/postgresql/logs'
+    log_filename = 'postgresql-%Y-%m-%d.log'
+    log_connections = off
+    log_disconnections = off
+    log_min_duration_statement = 1000
+    log_statement = 'all'
+    #statement_timeout = 2000
+    # Network Configuration for logical replication
+    wal_level = logical
+    max_replication_slots = 10
+    max_wal_senders = 10
+    wal_keep_size = 512MB
+    max_logical_replication_workers = 10
+    max_worker_processes = 8
+  persistence:
+    size: 3Gi
+  resourcesPreset: small
+  service:
+    type: NodePort
+    nodePorts:
+      postgresql: "30432"
+
+readReplicas:
+  replicaCount: 1
+  extendedConfiguration: |
+    max_connections = 200
+    shared_preload_libraries = 'pg_stat_statements'
+    pg_stat_statements.track = all
+    log_destination = 'stderr'
+    logging_collector = on
+    log_directory = '/bitnami/postgresql/logs'
+    log_filename = 'postgresql-%Y-%m-%d.log'
+    log_connections = off
+    log_disconnections = off
+    log_min_duration_statement = 1000
+    log_statement = 'all'
+    #statement_timeout = 2000
+    # Must match or exceed primary values to prevent replica crashes
+    max_worker_processes = 8
+    max_replication_slots = 10
+    max_wal_senders = 10
+    wal_keep_size = 512MB
+    max_logical_replication_workers = 10
+    wal_level = logical
+
+    # Prevent long-running read queries from being cancelled due to WAL cleanup
+    hot_standby_feedback = on
+  persistence:
+    size: 3Gi
+  resourcesPreset: small
+  service:
+    type: NodePort
+    nodePorts:
+      postgresql: "30433"
+
+replication:
+  enabled: true
+  numSynchronousReplicas: 0
+  synchronousCommit: "off"
+
