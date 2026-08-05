@@ -9,7 +9,7 @@ global:
 
 image:
   registry: docker.io
-  repository: bitnamilegacy/postgresql
+  repository: maheshgowdamg25/postgresql-walg
   tag: "16"
 
 metrics:
@@ -19,6 +19,7 @@ metrics:
     repository: bitnamilegacy/postgres-exporter
 
 primary:
+  extraEnvVarsSecret: walg-s3-config
   extendedConfiguration: |
     max_connections = 200
     shared_preload_libraries = 'pg_stat_statements'
@@ -39,6 +40,10 @@ primary:
     wal_keep_size = 512MB
     max_logical_replication_workers = 10
     max_worker_processes = 8
+    # --- WAL-G ---
+    archive_mode = on
+    archive_command = 'wal-g wal-push %p'
+    archive_timeout = 60
   persistence:
     size: 3Gi
   resources:
