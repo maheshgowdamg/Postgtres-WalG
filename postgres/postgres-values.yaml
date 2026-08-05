@@ -41,7 +41,13 @@ primary:
     max_worker_processes = 8
   persistence:
     size: 3Gi
-  resourcesPreset: small
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
   service:
     type: NodePort
     nodePorts:
@@ -74,7 +80,13 @@ readReplicas:
     hot_standby_feedback = on
   persistence:
     size: 3Gi
-  resourcesPreset: small
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
   service:
     type: NodePort
     nodePorts:
