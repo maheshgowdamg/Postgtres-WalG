@@ -10,7 +10,7 @@ global:
 image:
   registry: docker.io
   repository: maheshgowdamg25/postgresql-walg
-  tag: "16"
+  tag: "16-v2"
 
 metrics:
   enabled: true

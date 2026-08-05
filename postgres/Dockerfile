@@ -10,6 +10,8 @@ RUN install_packages curl ca-certificates \
     && tar -xzf /tmp/wal-g.tar.gz -C /tmp \
     && mv /tmp/wal-g-pg-ubuntu-20.04-amd64 /usr/local/bin/wal-g \
     && chmod +x /usr/local/bin/wal-g \
-    && rm -rf /tmp/wal-g.tar.gz
+    && rm -rf /tmp/wal-g.tar.gz \
+    && echo "postgres:x:1001:1001:PostgreSQL:/tmp:/bin/sh" >> /etc/passwd
 
 USER 1001
+
